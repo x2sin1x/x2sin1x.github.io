@@ -23,6 +23,10 @@ flowchart TD
 
 每层选一个组件展开它的设计矛盾，比平铺直叙更能体现深度。
 
+![训练平台把作业交给运行时，运行时输出训练日志与性能遥测，诊断后从保存的 checkpoint 恢复作业](training-platform/training-platform-recovery-loop.webp)
+
+*平台将运行时状态与保存的训练进度关联起来，使故障定位可以衔接到恢复和重新调度。根据[MegaScale](https://arxiv.org/abs/2402.15627)的生产训练系统的诊断与恢复绘制。*
+
 ## 作业层：调度与 SLA
 
 调度器设计（题库 217/231）：**gang scheduling + 优先级队列 + 回填**是基线（见[集群调度](/knowledge-planet/ai-infra/platform/cluster-scheduling)篇）；平台层要加的是 **SLA 分级**——生产训练（预留资源、恢复优先）、实验作业（可抢占）、调参作业（spot 填空）。SLA 的可量化形式：排队时间 P90、抢占率、恢复时间。三档 SLA 对应三种价格，让用户自己权衡——**配额与定价是平台调控需求的唯一温和手段**。

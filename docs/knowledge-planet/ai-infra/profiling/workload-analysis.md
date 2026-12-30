@@ -34,6 +34,10 @@ weight: 30
 
 **读时间线的三个固定动作**：① 找最大的时间块（ Pareto）；② 找间隙与串行化（并发失败的地方最隐蔽）；③ 对齐多卡/多进程时间线看长尾（最慢的 rank 决定集体，[容错]篇的 straggler 账）。
 
+![先确认慢迭代，再定位慢的训练阶段和算子，最后用硬件计数器检验瓶颈假设](workload-analysis/profiling-workload-drilldown.webp)
+
+*按迭代、阶段、算子逐层缩小范围，然后结合算力利用率或带宽计数器解释慢点。根据[Chopper](https://arxiv.org/abs/2512.08242v1)的§III 的 trace 对齐与多层聚合绘制。*
+
 ## 通信与显存的专项 breakdown
 
 **通信 breakdown（题库 192）**：把 comm-exposed 拆成三段分别归因——

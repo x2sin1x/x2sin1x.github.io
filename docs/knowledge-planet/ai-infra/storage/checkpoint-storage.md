@@ -24,6 +24,10 @@ weight: 10
 2. **同步 vs 异步**：同步 checkpoint 会把训练暂停 $T$；异步方案（Megatron/DeepSpeed 的 async save）把当前步状态**先复制到侧缓冲**（GPU 内存充裕时）或直接微批化地分块搬运，训练继续跑。代价是侧缓冲显存/内存，以及"写的是上一步快照"的语义。
 3. **快照一致性**：分布式下各 rank 必须写**同一逻辑步**的状态——写前做一次 barrier/版本号约定，否则恢复时 optimizer state 与 model 对不上步。
 
+![训练在安全点生成一致快照，快照完成后可继续训练，存储线程并行持久化快照](checkpoint-storage/checkpoint-snapshot-persist.webp)
+
+*捕获状态后，持久化可以与后续训练重叠。恢复时只能选用已经完整落盘的快照。根据[CheckFreq](https://www.usenix.org/conference/fast21/presentation/mohan)的两阶段异步 checkpoint绘制。*
+
 ## 加载：恢复时间也是产能税
 
 恢复时间 = 作业调度 + 容器拉起 + **权重加载** + warmup。加载侧的三个手段：

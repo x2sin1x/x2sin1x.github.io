@@ -16,6 +16,10 @@ weight: 10
 2. **拓扑敏感（题库 175）**：TP 组必须在超节点内、PP 跨相邻机、DP 可跨轨道——调度不只是"找到 N 张空卡"，而是"找到网络拓扑正确的 N 张卡"（匹配原则见[超节点](/knowledge-planet/ai-infra/distributed/supernode)篇）。
 3. **长时运行 + 可抢占错峰**（题库 176）：训练跑数天到数月，但 checkpoint/restart 让它**可迁移**——这给了调度器用低优先级作业填空、高优先级作业抢占回填的机会。
 
+![需要四张 GPU 的作业在只有三张可分配时留在队列，第四张可用后四个 worker 一起启动](cluster-scheduling/gpu-gang-job-placement.webp)
+
+*单个 worker 拿到卡并不代表分布式作业能开始。调度器要等整组资源可用，再为所有 worker 放置 GPU。根据[Tiresias](https://www.usenix.org/conference/nsdi19/presentation/gu)的分布式作业的全部启动约束绘制。*
+
 ## Slurm 与 Kubernetes：两套世界
 
 **Slurm** 是 HPC 出身的作业调度器，AI 训练的传统主力（题库 171）。一个最小 sbatch 脚本的骨架：

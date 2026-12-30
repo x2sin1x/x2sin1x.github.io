@@ -42,6 +42,10 @@ flowchart LR
 
 **长请求的抢占（题库 137）**：decode 可被抢占（KV 换出到 CPU/重算），用于保 SLO 级请求的延迟——抢占成本 = KV 重算或换页时间，换页（recompute 与 swap 的选择）在[请求调度]篇推导过。
 
+![路由器评估有前缀缓存但队列偏长的实例和需要重新计算但队列较短的实例，若预计都超出预算则提前拒绝](inference-serving/cache-aware-admission.webp)
+
+*选实例时同时估计前缀复用收益和排队成本。如果候选都无法满足延迟预算，准入可以提前拒绝请求。根据[Mooncake](https://arxiv.org/abs/2407.00079)的§6 缓存感知调度与 §7 提前拒绝绘制。*
+
 ## 第三步：SLO 与质量
 
 **Latency SLO（题库 249）**的工程化：把" TTFT < 2 s、TPOT < 50 ms、P99"写成 admission 与调度的硬约束——超 SLO 的请求宁可早拒绝。streaming（题库 242）是体感 SLO 的关键：逐 token 下发让用户感知延迟 = TTFT 而非全时长，网关层要做 SSE/WebSocket 的连接管理与断线重连（KV 未过期时重连可续写）。

@@ -34,6 +34,10 @@ flowchart TB
 
 配合 [PagedAttention](/knowledge-planet/ai-infra/inference/kv-cache)（KV 显存随插随取），batch 组成每步都在变——&#8203;**batch 满载率从"批首到批尾衰减"变成"始终接近上限"**&#8203;。
 
+![请求 A 在第 2 轮完成，第 3 轮由 C 补位，仍未结束的请求 B 留在批次中](continuous-batching/continuous-batching-iterations.webp)
+
+*A 输出结束标记后释放批次位置。B 可以继续逐轮生成，调度器下一轮就能接纳 C。根据[Orca](https://www.usenix.org/conference/osdi22/presentation/yu)的迭代级调度绘制。*
+
 ## 吞吐账
 
 设请求平均 300 token、batch 上限 64。静态批：平均每请求占整批时长 $\approx1+300/2/300$ 的冗余（长尾效应），实测吞吐约为 continuous 的 40~60%（vLLM 论文对 FasterTransformer 的对比：2~4 倍吞吐）。本质是**队列论的收益**&#8203;： iteration 级调度把"批"的离散性抹平，服务强度逼近 1。

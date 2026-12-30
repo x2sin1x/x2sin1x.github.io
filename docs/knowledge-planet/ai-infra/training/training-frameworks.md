@@ -36,6 +36,10 @@ Megatron 与 DeepSpeed 有官方融合版（Megatron-DeepSpeed），ZeRO 数据�
 
 FSDP2（per-parameter DTensor 版）改善了与 TP/mixed precision 的组合。**FSDP 的生态位**：不想引入重型框架、模型在几百亿以内、需要快速实验的团队；以及 **HSDP/多机分组**（机内 shard + 机间 replicate/aggregate）这类现代混合并行。
 
+![平时各 rank 仅保留分片，执行某个模块前 AllGather 参数，计算后可释放完整副本](training-frameworks/fsdp-gather-reshard.webp)
+
+*以参数重新分片的配置为例，模块计算只在需要时持有完整参数，反向需要时可再聚合。根据[PyTorch FSDP](https://arxiv.org/abs/2304.11277)的参数分片与存储管理绘制。*
+
 ## 选型决策
 
 | 场景 | 推荐 | 理由 |

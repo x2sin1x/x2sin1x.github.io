@@ -57,6 +57,10 @@ weight: 20
 - 不融合的理由：① 融合后寄存器/shared memory 溢出，occupancy 崩掉，反而变慢；② 中间结果要被复用多次时，重算比读写贵；③ 编译器 guard 与代码膨胀——每个动态 shape、每种 dtype 组合都实例化一个 kernel。
 - 工程判断：**融合带宽受限的相邻小算子几乎稳赚；融合计算受限的矩阵乘通常是零或负收益**。
 
+![分开执行时算子 A 向显存写临时张量，算子 B 再读取；融合执行时中间值留在片上](operator-optimization/fusion-memory-traffic.webp)
+
+*以逐元素链为例，融合后只需从显存读输入、写最终结果，中间值可以留在寄存器。根据[PyTorch 2](https://pytorch.org/assets/pytorch2-2.pdf)的TorchInductor 的算子融合绘制。*
+
 ## 动态 shape：优化工程的结构性难题
 
 batch、序列长度、专家路由都是动态的，而 kernel/CUDA Graph/编译缓存都偏爱静态 shape。常见对策：

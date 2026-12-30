@@ -29,6 +29,10 @@ weight: 20
 3. **流水线的对齐**&#8203;：多卡时间线叠放对齐，看 PP 各 stage 是否齐步（[气泡](/knowledge-planet/ai-infra/parallelism/pipeline-parallelism)）；MegaScale 式诊断把流水线组事件汇到统一时间线（[容错](/knowledge-planet/ai-infra/distributed/fault-tolerance)篇图示）；
 4. **内存水位**&#8203;：allocator 的峰值与碎片（torch.cuda.memory_stats），对照[显存层次](/knowledge-planet/ai-infra/hardware/memory-hierarchy)篇的账目。
 
+![一个 rank 提前到达集合通信点并等待，另一个 rank 的上游计算较晚结束，两者齐备后通信继续](tools/profiler-cross-rank-wait.webp)
+
+*看到一个 rank 的集合通信耗时很长时，先对齐其他 rank 的事件，查找最晚就绪的上游工作。根据[MegaScale](https://arxiv.org/abs/2402.15627)的流水线组级 profiling 与依赖诊断绘制。*
+
 ## 推理：服务指标下钻
 
 服务级 metric（Prometheus 的 TTFT/TPOT 直方图）发现异常后，下钻路径：

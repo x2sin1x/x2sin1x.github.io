@@ -33,6 +33,10 @@ flowchart LR
 
 通信量每层 $2\times$（被选中的 token×激活维），与 TP 同量级但**语义更重**：token 离开本地处理后必须回来，前向路径上不可省略。
 
+![同一来源卡的 token 经路由发往不同专家，专家输出返回来源卡，再按路由权重合并](expert-parallelism/moe-dispatch-combine.webp)
+
+*第一次 all-to-all 按专家重排 token，第二次按 token 的来源恢复顺序，以便做加权合并。根据[DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437)的MoE 专家分发与合并绘制。*
+
 ## 两大系统难题
 
 1. **负载不均**：router 偏爱某些专家（热点专家卡成瓶颈、冷门专家空转），M 以上需辅助负载均衡损失 + 容量因子（capacity factor）限流丢 token——丢 token 率是 MoE 训练的敏感指标；

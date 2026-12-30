@@ -321,6 +321,11 @@ pre.mermaid svg {
   display: flow-root;
 }
 
+/* 多级长标题在窄屏换行时，避免主题默认 line-height: 1 使文字重叠。 */
+.tk-article-breadcrumb .tk-breadcrumb {
+  line-height: 1.6;
+}
+
 /*
  * 首页 features 卡片动效：
  * front matter 中 features 配置 link 后，VitePress 默认主题将 VPFeature

@@ -32,6 +32,10 @@ flowchart TB
 
 **关键洞察（Sarathi-Serve）**&#8203;：prefill 块的计算是算力受限的，decode 是带宽受限的——&#8203;**把两者混在同一迭代，可以让 prefill 的计算"顺手"把 decode 需要的权重读取掩护掉**&#8203;。decode 部分几乎是搭 prefill 的便车：prefill 迭代的算力有富余（roofline 的算力侧没吃满），decode 的加入基本不增加墙钟时间，却让 decode 的 TPOT 尖刺消失。
 
+![一个长提示词的 Prefill 分为三个块，分别与每轮的 Decode 工作同批执行](chunked-prefill/chunked-prefill-mixed-batches.webp)
+
+*分块让已有请求在长提示词处理期间仍能逐轮 Decode。每个 Prefill 块沿用此前块形成的 KV 状态。根据[Sarathi-Serve](https://arxiv.org/abs/2403.02310)的分块 Prefill 与混合批次绘制。*
+
 ## 收益与代价
 
 | 维度 | 效果 |

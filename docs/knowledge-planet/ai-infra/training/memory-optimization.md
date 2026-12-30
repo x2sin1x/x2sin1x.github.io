@@ -34,6 +34,10 @@ $$M_{\text{状态}} = \Psi\,(2_{\text{BF16权重}} + 2_{\text{梯度}} + 12_{\te
 - **重叠是 offload 的生命线**（题库 083）：裸 offload 意味着每步多一次 PCIe 往返的串行等待；正确做法是**异步预取/回写**——反向进行到第 $i$ 层时，CPU 已在第 $i{-}k$ 层做优化器更新并预取第 $i{+}k$ 层参数，用双缓冲把 PCIe 流量藏进计算。CUDA 流 + pinned memory（`non_blocking=True`）是标准实现。
 - **多节点的差异**（题库 084）：单机 offload 主要省显存；多机时代 DP 组变大、ZeRO 切分本身已够，offload 的角色退居"碎片兜底"——GPU 显存曲线更平稳比峰值更低更有价值。
 
+![GPU 执行前向和反向，把梯度传到 CPU，CPU 更新优化器状态和参数后把更新后的参数送回 GPU](memory-optimization/zero-offload-dataflow.webp)
+
+*图中将前向与反向、CPU 参数更新，以及梯度下传与参数回传画在两条时间线上。图源为 Ren 等的[ZeRO-Offload](https://arxiv.org/abs/2101.06840v1)图 3（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，从论文 PDF 裁出图幅并转为 WebP）。*
+
 ## 碎片与运行时行为
 
 - **碎片在分布式下更严重吗？**（题库 079）：是。TP/PP 引入大量等尺寸小张量（按卡切分的激活/参数），长生命周期的通信缓冲穿插其中——交错分配加剧分裂。对策：`expandable_segments:True`（[PyTorch 内部机制](/knowledge-planet/ai-infra/framework/pytorch-internals)篇）、通信缓冲复用池、统一 bucket 化分配。

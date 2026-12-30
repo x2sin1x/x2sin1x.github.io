@@ -36,6 +36,10 @@ TCP 收发一个包要经历：系统调用 → 内核协议栈解析 → 数据
 
 一个反复出现的模式：&#8203;**incast（多对一汇聚）是训练网络的头号杀手**&#8203;。allreduce 尾部所有卡同时收数据，瞬时 N 对 1 的流量模式极易触发缓冲溢出——这正是轨道优化组网（[万卡集群](/knowledge-planet/ai-infra/distributed/large-scale-cluster)篇）与 NCCL 调优（下一篇）要共同解决的问题。
 
+![交换机给拥塞数据包打 ECN 标记，接收端发送 CNP，发送端据此降低速率](rdma-highspeed-network/dcqcn-feedback.webp)
+
+*ECN 标记随数据包送到接收端，CNP 沿反方向反馈，最终由发送端主动降速。根据[DCQCN](https://www.microsoft.com/en-us/research/publication/congestion-control-for-large-scale-rdma-deployments/)的拥塞反馈机制绘制。*
+
 ## 内存注册与 Verbs
 
 RDMA 网卡读写的是**虚拟地址**，前提是应用先把内存"注册"给网卡：锁定物理页、建立虚拟地址→物理地址的映射表（MTT）、拿到本地/远程键（lkey/rkey）。此后收发只需提交"这段内存、那个远端、用这个 key"的描述符（Work Request）。

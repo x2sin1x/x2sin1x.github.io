@@ -16,6 +16,10 @@ weight: 10
 - **`.grad` 是累加而非覆盖**：所以每个 step 前要 `optimizer.zero_grad()`；梯度累积（见[数据并行](/knowledge-planet/ai-infra/parallelism/data-parallelism)篇）正是"故意多次 backward 再统一 step"。
 - **梯度检查点**：前向丢弃中间激活、反向时重算——用约 30% 的重计算换大显存（[显存优化](/knowledge-planet/ai-infra/training/memory-optimization)篇细账）。
 
+![前向执行从 x 经过乘法与求和得到损失 L，反向从损失沿图逆序传播梯度](pytorch-internals/autograd-dynamic-graph.webp)
+
+*前向实际执行的算子决定计算图。调用 backward 后，每个节点用局部导数把梯度传回输入。根据[PyTorch: An Imperative Style, High-Performance Deep Learning Library](https://arxiv.org/abs/1912.01703)的Autograd 设计绘制。*
+
 ## Dispatch：一次 `a.add(b)` 的旅程
 
 PyTorch 是一个多后端系统（CPU/CUDA/XLA/各种自定义加速器），dispatch 层负责把一次张量操作路由到正确的实现：

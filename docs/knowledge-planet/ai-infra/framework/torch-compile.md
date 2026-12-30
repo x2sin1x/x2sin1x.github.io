@@ -17,6 +17,10 @@ weight: 20
 
 一次编译的完整形态：`torch.compile(model, mode="max-autotune")` 会额外尝试把 GEMM 走 CUTLASS/Triton 模板调优——速度上限更高，编译时间也更长。
 
+![Dynamo 抽取 FX 图并生成 Guard，AOTAutograd 捕获反向图，Inductor 融合并生成 Triton 或 C++](torch-compile/pytorch-compile-pipeline.webp)
+
+*Dynamo 决定哪些 Python 片段可以编译，Inductor 决定捕获到的算子如何融合和落到后端。根据[PyTorch 2](https://pytorch.org/assets/pytorch2-2.pdf)的Dynamo、AOTAutograd 与 Inductor 的分工绘制。*
+
 ## 模式对比：jit.trace / jit.script / torch.compile
 
 | 维度 | `torch.jit.trace` | `torch.jit.script` | `torch.compile` |

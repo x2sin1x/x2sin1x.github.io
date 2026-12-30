@@ -20,6 +20,10 @@ $$\text{bubble} = \frac{p-1}{M}$$
 
 $M$ 为 micro-batch 数。$M$ 不够大时气泡吞掉一切：$p=16$、$M=16$ 时气泡率 94%！
 
+![三个流水段轮流处理三个微批的前向和反向，开头填充与末尾排空导致部分流水段空闲](pipeline-parallelism/pipeline-fill-drain.webp)
+
+*编号是微批编号。流水线尚未填满或即将排空时，灰格对应空闲时段。根据[Megatron-LM v2](https://arxiv.org/abs/2104.04473)的流水线调度与气泡绘制。*
+
 ## 1F1B 与交错流水
 
 两个经典改进：

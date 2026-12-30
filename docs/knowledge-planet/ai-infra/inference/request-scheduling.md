@@ -17,6 +17,10 @@ weight: 30
 
 两者由不同负载决定（TTFT 由 prefill 决定、TPOT 由 decode 决定），&#8203;**资源竞争却此消彼长**&#8203;——这是推理调度的基本张力。
 
+![TTFT 从请求到达到首 token，TPOT 是首 token 后到末 token 的时间除以之后生成的 token 数](request-scheduling/ttft-tpot-timeline.webp)
+
+*排队和 Prefill 计入 TTFT。以图中四个输出 token 为例，TPOT 取首尾 token 之间三个间隔的平均值。根据[DistServe](https://arxiv.org/abs/2401.09670)的§1 对 TTFT 和 TPOT 的定义绘制。*
+
 ## 调度器的日常决策
 
 每个迭代，调度器要回答：

@@ -36,6 +36,10 @@ flowchart LR
 
 传输代价（[集合通信](/knowledge-planet/ai-infra/distributed/collective-communication)篇模型）：$M_{\text{kv}}=2Ln_{\text{kv}}d_{\text{head}}s\,b\cdot\text{bytes}$ 走 IB 50 GB/s 时，8K token 的 7B 模型 KV（约 1 GB）需 20 ms——相对数秒的 decode 生命周期可接受，但**传输时间是分离架构的新的一等公民约束**&#8203;，也解释了为什么 P/D 分离优先在同超节点内做（NVLink 域传输近免费，[超节点](/knowledge-planet/ai-infra/distributed/supernode)篇）。
 
+![请求协调器分别管理 Prefill 和 Decode 工作单元，Prefill 完成后 KV Cache 传给 Decode 工作单元](pd-disaggregation/distserve-runtime.webp)
+
+*控制器分别分配 Prefill 与 Decode 实例，箭头标出两类实例间的 KV Cache 传输。图源为 Zhong 等的[DistServe](https://arxiv.org/abs/2401.09670)图 6（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，从论文 PDF 裁出图幅并转为 WebP）。*
+
 ## 配比与调度
 
 - **静态配比**&#8203;：按流量画像定 P:D 卡数比（RAG 重 prefill → P 多；长输出 → D 多）；

@@ -36,6 +36,10 @@ weight: 100
 - **Padding 与 packing（题库 111）**：batch 内序列长度不齐是 prefill 的隐形杀手。padding 按最长对齐（浪费算力）；packing 把多条序列拼进同一行（attention 用块对角 mask 隔离），SFT 训练与 prefill 引擎都会用——利用率差距可达数倍（[后训练]篇算过这笔账）。
 - **Debug 模式（题库 115）**：引擎的可用性设计——逐层输出对比（与 HF 参考实现对齐数值）、调度决策日志（为什么这个请求被抢占）、KV 页级统计。没有这三样的引擎，线上问题只能靠猜。
 
+![调度器选出本轮请求，KV Cache 管理器准备块映射，worker 运行模型，结果返回并更新请求状态](engine-landscape/llm-engine-iteration.webp)
+
+*调度器控制批次成员，缓存管理器提供逻辑块到物理块的映射，worker 按该映射读写 KV。根据[PagedAttention / vLLM](https://arxiv.org/abs/2309.06180)的vLLM 的系统架构与调度机制绘制。*
+
 ## 延迟分布：别只看平均
 
 延迟评估的正确姿势（题库 112）：**分位数 + 长度分箱**。TTFT/TPOT 都按 P50/P90/P99 报告，并按输入/输出长度分箱——长请求的 P99 才是 SLO 的真实约束。常见指标陷阱：平均 TTFT 被大量短请求稀释；吞吐（tokens/s）在高并发下漂亮但 P99 崩坏；goodput（满足 SLO 的有效吞吐，见[性能指标]篇）才是服务口径。

@@ -31,6 +31,10 @@ flowchart TB
 
 新请求沿树匹配最长前缀 → 复用对应 KV 块（[PagedAttention](/knowledge-planet/ai-infra/inference/kv-cache) 的块表指向缓存块即可）→ 只 prefill 分叉部分。&#8203;**前缀缓存与分页 KV 是绝配**&#8203;：块即树的物理载体。
 
+![两条请求路径共享系统提示与示例段对应的 KV，之后分别进入不同问题的分支](prefix-caching/radix-prefix-sharing.webp)
+
+*匹配到最长共享前缀后，可直接使用该节点路径上的已缓存 KV，只对新后缀执行 Prefill。根据[SGLang](https://arxiv.org/abs/2312.07104)的RadixAttention 的前缀复用绘制。*
+
 ## 管理难题
 
 1. **驱逐**&#8203;：显存有限，LRU 驱逐长尾前缀；但要优先保留"高频前缀"（按命中次数加权），避免抖动；

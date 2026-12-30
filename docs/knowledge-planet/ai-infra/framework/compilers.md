@@ -25,6 +25,10 @@ XLA（Accelerated Linear Algebra）是 TF/JAX 的编译后端，中间表示是 
 
 TVM 的独门思路是 **计算与调度解耦**：同一份计算描述（`A[i,j] = sum(B[i,k]*C[k,j])`）可以套用不同 **schedule**（tiling 方式、循环顺序、并行策略）。早期靠专家写 schedule template；**Ansor/MetaSchedule 把它变成自动搜索**——在调度空间里枚举/学习，按目标硬件实测反馈选最优。这条路线对**碎片化硬件**最有价值：新加速卡只要有代码生成后端，就能靠搜索获得接近手写的算子，不必雇专家手写 CUDA——国内大量 NPU 生态走的就是这条路。代价是搜索时间（小时级/算子）与缓存管理。
 
+![对同一算子计算定义生成分块、重排等调度候选，通过目标设备的测量反馈选择实现](compilers/tvm-schedule-search.webp)
+
+*算子定义给出计算语义，调度搜索在可行实现之间比较数据布局和执行代价。根据[TVM](https://arxiv.org/abs/1802.04799)的算子自动优化流程绘制。*
+
 ## MLIR：编译器的编译器
 
 MLIR 本身不编译模型，而是提供**多层 IR + 可扩展 dialect** 的基础设施：`linalg`（结构化算子）、`tosa`（算子集规范）、`func/llvm`（通往 LLVM 代码生成）……每一层做一类降低（lowering）。它的价值在"为新的硬件后端添加编译器支持"（题库 040）：芯片厂商不必从零造编译器，实现关键几层 lowering 即可复用上游优化。IREE、各大 NPU 工具链、甚至 PyTorch 的 `torch-mlir` 都建在其上。理解 MLIR 的关键词是 **pass 管理与 progressive lowering**：优化以 pass 为单位（见题库 039 的通用机制——每个 pass 图变换一次、可控可测），IR 逐层从高级语义降到机器码。

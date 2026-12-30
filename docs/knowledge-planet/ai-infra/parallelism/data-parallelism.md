@@ -29,6 +29,10 @@ flowchart TB
 
 数学上等价于大 batch 梯度下降：$\nabla = \frac{1}{N}\sum_i g_i$。**只要 allreduce 够快，数据并行的吞吐随卡数近线性增长**——这是它成为默认底座的原因。
 
+![两个 GPU 各算各自数据的梯度，桶就绪后跨卡 AllReduce，在计算下一桶时完成上一桶通信](data-parallelism/ddp-gradient-buckets.webp)
+
+*同一梯度桶在各 rank 以一致的顺序参与归约，最终各副本用同步后的梯度更新参数。根据[PyTorch Distributed](https://arxiv.org/abs/2006.15704)的梯度分桶与反向通信绘制。*
+
 ## 显存问题与 ZeRO
 
 朴素 DP 每卡要装下完整训练态 $16\Psi$ 字节（[显存层次](/knowledge-planet/ai-infra/hardware/memory-hierarchy)篇），这限制了可训模型规模。ZeRO 三级切分把优化器状态/梯度/参数分别按 $1/N$ 摊到各卡，通信代价分别为 1×/1×/1.5×——**DP 与 ZeRO 合体后，显存与通信都不再是扩展瓶颈**。

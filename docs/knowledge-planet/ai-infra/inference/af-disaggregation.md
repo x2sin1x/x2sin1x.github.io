@@ -35,6 +35,10 @@ flowchart LR
 
 注意与 [P/D 分离](/knowledge-planet/ai-infra/inference/pd-disaggregation)的区别：P/D 沿**时间轴**&#8203;（prefill 阶段 vs decode 阶段）拆，A/F 沿**模型结构**&#8203;（层内的两种子层）拆，两者正交可叠加。
 
+![Attention 池保存 KV Cache 并向 FFN 专家池发送隐藏态，专家计算的输出返回 Attention 侧继续下一层](af-disaggregation/attention-ffn-activation-transfer.webp)
+
+*跨池传的是隐藏态和专家输出，请求的 KV Cache 保留在 Attention 侧。这个往返发生在分离的每一层。根据[MegaScale-Infer](https://arxiv.org/abs/2504.02263)的§4 的注意力与专家解耦绘制。*
+
 ## 收益与代价
 
 **收益**&#8203;：

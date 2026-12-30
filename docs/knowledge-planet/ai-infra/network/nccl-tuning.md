@@ -58,6 +58,10 @@ NVLS（NVLink SHARP）把归约卸载到 NVSwitch 内：switch 直接对多卡�
 
 验证手段：用 [profiler](/knowledge-planet/ai-infra/profiling/tools) 看 NCCL kernel 与计算 kernel 的时间线是否并行——**顺序执行的 allreduce 就是重叠失败**。
 
+![计算流形成两个梯度桶后继续反向计算，通信流归约已就绪的桶，最后一段通信超出计算结束位置](nccl-tuning/nccl-overlap-timeline.webp)
+
+*前一个梯度桶就绪后即可启动归约。最后一个桶晚于计算结束的部分会直接拉长训练步。根据[MegaScale](https://arxiv.org/abs/2402.15627)的通信与计算重叠绘制。*
+
 ## 量级账本：一次调优值多少钱
 
 12288 卡、12288 亿参数规模（MegaScale 口径），单步时间约 1.9 s，其中通信暴露约 10–20%。把 comm-exposed 从 15% 压到 8%（算法切换 + overlap 修好），单步省约 130 ms——**整个训练周期省约 7% 的集群时间，一万卡×数月规模下是数百万卡时的账**。这就是为什么一线团队把通信调优当作训练 Infra 的常规科目。

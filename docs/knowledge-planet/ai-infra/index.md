@@ -7,7 +7,7 @@ weight: 107
 
 从一颗芯片到一个集群、从一次训练到一次推理服务，用数量级估算理解大模型基础设施的每一层设计。
 
-本教程按"**从物理层到系统层、从训练到服务**"组织为十二章：前四章讲硬件与分布式底座（一颗芯片、一堆芯片、连接它们的网络、跑在卡上的高性能代码），中间四章讲训练主线（框架、编译、并行、训练系统），随后是量化压缩进入推理服务的主线，最后是支撑系统与性能分析收官。
+本教程按从物理层到系统层、从训练到服务的顺序组织为十三章。前四章介绍硬件与分布式底座，中间四章覆盖编译、并行、训练和量化，随后是推理引擎、存储、调度与性能分析。最后一章把训练与推理接成在线后训练闭环。
 
 ## 第一章：硬件架构
 
@@ -51,7 +51,6 @@ weight: 107
 - [预训练](/knowledge-planet/ai-infra/training/pretraining)
 - [后训练](/knowledge-planet/ai-infra/training/post-training)
 - [参数高效微调](/knowledge-planet/ai-infra/training/peft)
-- [强化学习训练系统](/knowledge-planet/ai-infra/training/rl-systems)
 - [训练框架选型：Megatron、DeepSpeed 与 FSDP](/knowledge-planet/ai-infra/training/training-frameworks)
 - [显存优化与 Offload](/knowledge-planet/ai-infra/training/memory-optimization)
 - [训练 Infra：数据管道、恢复与实验管理](/knowledge-planet/ai-infra/training/training-infra)
@@ -90,6 +89,16 @@ weight: 107
 - [性能指标](/knowledge-planet/ai-infra/profiling/metrics)
 - [性能分析工具](/knowledge-planet/ai-infra/profiling/tools)
 - [负载特征与性能归因](/knowledge-planet/ai-infra/profiling/workload-analysis)
+
+## 第十三章 在线后训练基础设施
+
+- [训推闭环与章节导航](/knowledge-planet/ai-infra/online-post-training/)
+- [Rollout 与样本交付](/knowledge-planet/ai-infra/online-post-training/rollout)
+- [训推部署与权重发布](/knowledge-planet/ai-infra/online-post-training/deployment-and-weight-sync)
+- [异步调度与样本版本](/knowledge-planet/ai-infra/online-post-training/async-scheduling)
+- [训推一致性与数据校验](/knowledge-planet/ai-infra/online-post-training/data-correctness)
+- [Agent 轨迹与执行环境](/knowledge-planet/ai-infra/online-post-training/agent-environments)
+- [可观测性、恢复与性能分析](/knowledge-planet/ai-infra/online-post-training/operations-and-performance)
 
 ## 与 305 题面经的对照
 

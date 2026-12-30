@@ -24,6 +24,10 @@ $$D \approx 20\Psi \quad\Rightarrow\quad \text{最优 } \Psi \approx \sqrt{C/120
 
 决定训练哪一档模型后，[万卡集群](/knowledge-planet/ai-infra/distributed/large-scale-cluster)篇的时间公式直接给出工期与成本。&#8203;**预训练 Infra 的第一步不是写代码，是算这本账**&#8203;——这也是"量化分析与系统设计"能力的第一个用武之地。
 
+![同一算力预算下，参数量增加时可训练的 token 数下降，模型过小或 token 太少都会使损失偏高](pretraining/chinchilla-compute-budget.webp)
+
+*沿同一算力预算比较不同的参数量与 token 数组合，选择验证损失最低的点。曲线仅示意趋势。根据[Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556)的§3 的等算力损失分析绘制。*
+
 ## 数据管道：GPU 断粮的预防针
 
 万亿 token 从 PB 级原始网页到训练样本，是一条多级流水线：

@@ -40,6 +40,10 @@ flowchart LR
 
 *环形 K/V 传递：每步传一块、算一块，$p$ 步后每卡算完自己 Q 行对全部 K/V 的注意力。*
 
+![四个 rank 各保留本地 Q 分块，KV 块沿环从 rank 0 到 1、2、3 再回到 0](sequence-parallelism/ring-attention-blocks.webp)
+
+*每张卡用本地 Q 和当前到达的 KV 块更新局部结果，同时把 KV 块传给下一张卡。根据[Ring Attention with Blockwise Transformers](https://arxiv.org/abs/2310.01889)的环式块计算绘制。*
+
 ::: details 深入推导：SP 的显存节省量与 Ring Attention 的通信模型
 
 **SP 节省量**。以 7B、TP=8、$s=8192$、$b=4$、$h=4096$：LayerNorm/Dropout 区域每层激活 $sbh\times$（若干份）中可均摊的部分 $\to sbh/t$。按 [Korthikanti 公式](https://arxiv.org/abs/2205.05198) $M_{\text{act}}=sbh(34+5as/h)\cdot L/t$（SP+TP 后），相比纯 TP 的 $sbh(34+5as/h)\cdot L$ 直接除以 $t$——SP 是激活显存公式里唯一的"再除一刀"。

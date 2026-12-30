@@ -28,6 +28,10 @@ weight: 70
 - **非确定性**：即使全部状态对齐，cudnn benchmark、atomics、异步 reduce 的浮点顺序都会让恢复后的 loss 曲线有小抖动。验收标准不是 bit-exact，而是**统计等价**（loss 曲线在若干步内重合）。
 - **恢复时间账**：万卡集群重启 + 加载 TB 级 checkpoint + 重新 warmup 的全程要几十分钟——恢复频率与恢复时间的乘积是真实的产能税（[容错](/knowledge-planet/ai-infra/distributed/fault-tolerance)篇的最优间隔公式在此兑现）。
 
+![在同一训练步保存模型与优化器状态、数据加载器位置，重启时同时恢复并读取下一批数据](training-infra/resume-training-cursor.webp)
+
+*以同一快照中的训练步和数据游标为准，恢复后从该快照对应的下一批数据继续训练。根据[CheckFreq](https://www.usenix.org/conference/fast21/presentation/mohan)的可恢复迭代器与一致快照绘制。*
+
 ## 实验管理：大规模训练的可观测三件套
 
 题库 160 的清单，按"出了事能不能回答"组织：

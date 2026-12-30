@@ -17,6 +17,10 @@ weight: 10
 
 这直接解释了两个最基本的 kernel 设计问题：block 数量要远大于 SM 数量（让调度器随时有活干）；每个 block 的线程数取 128–1024（必须能整除 32，且不要大到一个 block 就吃光 SM 资源）。
 
+![一次 kernel 对应一个 Grid，Grid 内有多个 Block，单个 Block 展开为多个 Warp，Warp 内含线程](cuda-programming/cuda-thread-hierarchy.webp)
+
+*一次 kernel 启动定义一个 Grid。同一个 Block 的线程按 Warp 执行，NVIDIA GPU 的 Warp 宽度为 32。根据[Scalable Parallel Programming with CUDA](https://research.nvidia.com/publication/2008-03_scalable-parallel-programming-cuda)的线程层次绘制。*
+
 ## 内存层次：问题几乎总是"数据从哪来"
 
 | 存储 | 容量/卡 | 延迟 | 谁可见 |

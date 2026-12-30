@@ -30,6 +30,10 @@ weight: 20
 
 缓存策略的核心账：**命中率 ×（源站延迟 - 本地延迟） vs 缓存成本**。训练场景的特殊性：数据集内样本被读概率几乎均匀（全量遍历），LRU 优化空间小——**预取与预加载（任务启动前批量预热）往往比运行时缓存更有效**。
 
+![原始样本从远端存储读入预处理 worker，经解码和变换后送给训练端，可按需要缓存确定性变换结果](data-pipeline/dataset-cache-pipeline.webp)
+
+*当预处理的确定性部分被重复执行时，缓存其结果可以省掉下一轮读取或变换的部分开销。根据[Cachew](https://www.usenix.org/conference/atc22/presentation/graur)的预处理和缓存复用绘制。*
+
 ## GPU 解码与 DALI
 
 图像/视频多模态训练的经典瓶颈是 CPU 解码（题库 167/208）：JPEG 解码单核 ~50 张/s，一 GPU 一秒要上千张——CPU 核数成为硬约束。**DALI（NVIDIA Data Loading Library）把解码/增强搬上 GPU**：NVJPEG/NVDEC 硬件解码 + GPU 上的 resize/crop/normalize，pipeline 全程不回 CPU。适用判断：**CPU 已经加满 worker 还喂不饱时**再上 DALI（它吃 GPU 算力与显存，且增加 pipeline 复杂度）；文本为主、预 tokenize 完成的 LLM 训练用不上它。

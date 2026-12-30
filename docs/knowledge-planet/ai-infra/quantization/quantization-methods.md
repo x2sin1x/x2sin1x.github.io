@@ -41,6 +41,10 @@ AWQ（Lin et al., 2023）的洞察：**不到 1% 的权重通道承载了大部�
 
 特点：得到真正的 W8A8 静态图，TTFT 显著受益（prefill 是计算受限，INT8 GEMM 提速）。FP8（Hopper 原生支持，见[量化基础]篇）普及后，W8A8 路线的性价比进一步提升。
 
+![GPTQ 在量化权重后补偿误差，AWQ 根据激活选择并缩放显著通道，SmoothQuant 把激活离群值的量化难度迁移到权重](quantization-methods/gptq-awq-smoothquant.webp)
+
+*三者都利用校准样本，但操作对象不同。GPTQ 补偿权重误差，AWQ 调整重要通道的尺度，SmoothQuant 为权重和激活共同量化重新平衡动态范围。根据[GPTQ](https://arxiv.org/abs/2210.17323)、[AWQ](https://arxiv.org/abs/2306.00978)、[SmoothQuant](https://arxiv.org/abs/2211.10438)的各论文的方法章节绘制。*
+
 ## 谱系的另一端：GGUF 与 k-means
 
 - **GGUF（llama.cpp 生态）**：面向 CPU/端侧的权重格式，量化级别 k-quants（Q2_K…Q8_0）按**块**定标（每 32/256 个权重一个 scale+offset），超块再存二级统计——比逐张量定标精细得多，是"小卡/无卡跑大模型"的主力。其 Q4_K_M 级别是社区公认的"速度/质量甜点"（题库 120）。

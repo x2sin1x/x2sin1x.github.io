@@ -25,6 +25,10 @@ FlashAttention（Dao et al., 2022）没有改数学，改的是**遍历顺序**�
 
 效果：$S$ 矩阵从未离开 SRAM，HBM 流量从 $\Theta(s^2+d^2)$ 降到 $\Theta(s\,d+d^2)$；GQA/MQA（K/V 头共享）进一步压缩 K/V 读取。16K 序列下实测 2–4 倍加速，且显存随 $s$ 线性——**长上下文训练由此才成为可能**（呼应[序列并行](/knowledge-planet/ai-infra/parallelism/sequence-parallelism)篇）。
 
+![Q、K、V 从 HBM 分块载入片上，逐块更新 softmax 统计和输出累加值，最终把输出写回 HBM](attention-kernels/flashattention-tiling.webp)
+
+*分块加载把中间分数和归一化统计留在片上，避免在 HBM 中存下完整的注意力矩阵。根据[FlashAttention](https://arxiv.org/abs/2205.14135)的§3 的分块算法绘制。*
+
 ## FlashAttention-2 与 -3：往硬件上限逼近
 
 - **FA-2（2023）**：重排了循环——外层遍历 $Q$ 块、内层遍历 $K/V$ 块，让同一输出块的多次累积留在寄存器；并按 warp 重分任务减少非矩阵乘指令。吞吐比 FA-1 再翻近一倍，"接近 GEMM 的 attention"。

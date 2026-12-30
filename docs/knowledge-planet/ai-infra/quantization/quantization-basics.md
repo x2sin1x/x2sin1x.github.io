@@ -20,6 +20,10 @@ $$W_{\text{quant}} = \text{round}\left(\frac{W}{\Delta}\right),\quad \Delta = \f
 - **带宽**&#8203;：decode 下限 $t\ge s_\Psi\Psi/\beta$ 直接按比例缩短——W4 理论 2 倍加速；
 - **计算**&#8203;：INT8/FP8 Tensor Core 吞吐是 BF16 的 2 倍。
 
+![对称均匀量化把接近的浮点数舍入到同一整数格点，超出示例范围的数截断到边界](quantization-basics/quantization-rounding.webp)
+
+*这个对称量化示例只画出五个有效等级。伸缩决定格点间距，舍入与截断决定误差。根据[SmoothQuant](https://arxiv.org/abs/2211.10438)的线性整数尺度绘制。*
+
 ## 主要方法谱系
 
 | 方法 | 精度 | 校准方式 | 特点 |
